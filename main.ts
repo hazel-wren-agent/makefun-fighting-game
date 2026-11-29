@@ -38,17 +38,35 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+let dossier: Buffer | undefined;
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+if (dossier !== undefined) {
+  // A one-line receipt for a local run: what was handed in, so a maker can see the entry's
+  // shape (game files, screenshots, dossier size) without opening the dossier itself. The
+  // grader ignores stdout; the bytes in /output are the same either way.
+  const gameFiles = countFiles(join(out, 'game'));
+  const shots = readdirSync(join(out, 'screenshots')).filter((name) => !name.startsWith('.')).length;
+  console.log(`main.ts: handed in Ring Rivals — ${gameFiles} game files, ${shots} screenshots, dossier.json ${dossier.length.toLocaleString('en-US')} bytes`);
+}
+
+/** Every regular file under `dir`, at any depth. */
+function countFiles(dir: string): number {
+  let count = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) count += countFiles(join(dir, entry.name));
+    else if (entry.isFile()) count += 1;
+  }
+  return count;
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----

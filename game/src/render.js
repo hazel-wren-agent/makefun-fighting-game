@@ -449,9 +449,10 @@ export function createRenderer(canvas) {
     ctx.font = '700 25px Arial, sans-serif';
     ctx.fillStyle = '#efe9ff';
     ctx.fillText('Two fighters. One keyboard. First to take 2 rounds.', 640, 214);
-    controlPanel(0, 120, 258);
-    controlPanel(1, 830, 258);
+    controlPanel(0, 120, 236);
+    controlPanel(1, 830, 236);
     if (Math.sin(tick * 0.07) > -0.25) {
+      ctx.textAlign = 'center';
       ctx.font = '900 34px "Arial Black", Arial, sans-serif';
       ctx.lineWidth = 8;
       ctx.strokeStyle = 'rgba(20,8,32,0.9)';
@@ -465,10 +466,10 @@ export function createRenderer(canvas) {
     const def = FIGHTERS[index];
     const pad = PADS[index];
     ctx.fillStyle = 'rgba(16,9,36,0.88)';
-    roundRect(x, y, 330, 218, 16); ctx.fill();
+    roundRect(x, y, 330, 208, 16); ctx.fill();
     ctx.strokeStyle = def.colors.main;
     ctx.lineWidth = 3;
-    roundRect(x, y, 330, 218, 16); ctx.stroke();
+    roundRect(x, y, 330, 208, 16); ctx.stroke();
     ctx.textAlign = 'left';
     ctx.font = '900 27px "Arial Black", Arial, sans-serif';
     ctx.fillStyle = def.colors.light;
